@@ -1,2 +1,0 @@
-# ~/ai/kong/my-plugin/pongo/pongorc
---no-cassandra  # 如果只需要PostgreSQL数据库
