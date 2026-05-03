@@ -1,0 +1,12 @@
+{
+    "runtime.version": "LuaJIT",
+    "runtime.path": [
+        "./?.lua",
+        "./?/init.lua"
+    ],
+    "workspace.library": [
+        "/usr/local/openresty/lualib",
+        "./kong/?.lua"
+    ],
+    "diagnostics.globals": ["ngx", "kong", "table", "string", "math", "io", "os", "package", "debug", "coroutine", "bit", "ffi"]
+}
