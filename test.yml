@@ -1,0 +1,57 @@
+name: test
+ 
+on:
+  push:
+    branches: [ main, master, branchresolvesomeerrors ]
+  pull_request:
+ 
+jobs:
+  pongo:
+    name: pongo (kong=${{ matrix.kong_version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Lower bound is 3.6 — the first version that ships
+        # kong.llm.plugin.base in a stable shape. The forked
+        # olvandeng/kong tree tracks 3.10.
+        kong_version: [ "3.6.0", "3.10.0" ]
+ 
+    steps:
+      - uses: actions/checkout@v4
+ 
+      - name: Set up Pongo
+        uses: Kong/kong-pongo-action@v1
+        with:
+          kong_version: ${{ matrix.kong_version }}
+ 
+      - name: Lint
+        run: pongo lint
+ 
+      - name: Run schema + validator unit tests
+        run: |
+          pongo run -- \
+            --no-keep-going \
+            -o gtest \
+            spec/ai-builtin-guardrails/01-schema_spec.lua \
+            spec/ai-builtin-guardrails/02-validators_spec.lua
+ 
+      - name: Run integration tests
+        run: |
+          pongo run -- \
+            --no-keep-going \
+            -o gtest \
+            spec/ai-builtin-guardrails/03-access_spec.lua \
+            spec/ai-builtin-guardrails/04-response_spec.lua
+ 
+      # Optional: surface coverage for visibility. Failures here do not
+      # fail the job — coverage is informational.
+      - name: Coverage
+        if: always()
+        continue-on-error: true
+        run: |
+          pongo run -- --coverage spec/ai-builtin-guardrails || true
+          if [ -f luacov.report.out ]; then
+            head -200 luacov.report.out
+          fi
+ 
